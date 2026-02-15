@@ -144,3 +144,76 @@ The gate is **not** a traditional API server with middleware. It is a
 - Every state change produces a receipt. No exceptions.
 - The CLI (`ublx`) is just a chip submitter. `ublx user create` submits
   a `ubl/user` chip through the full pipeline.
+
+---
+
+## D10 — RB = Reasoning Bit
+
+### The name
+
+**RB** stands for **Reasoning Bit**. Not "Ruby Bytecode", not "Register-Based".
+
+**RB-VM** = Reasoning Bit Virtual Machine.
+
+### The atom
+
+In hardware, the atom is the transistor: a gate that computes 0 or 1
+based on voltage. It doesn't know what it's computing.
+
+In UBL, the atom is the **Reasoning Bit**: a gate that computes
+ALLOW, DENY, or REQUIRE based on context. It knows exactly what it is
+deciding, why, under what policy, with what evidence.
+
+```text
+Transistor:     Voltage(in)  → {0, 1}
+Reasoning Bit:  Context(in)  → {ALLOW, DENY, REQUIRE}
+```
+
+The crucial difference: the Reasoning Bit carries its own meaning.
+A transistor does not "know" that it is computing a KYC check.
+A Reasoning Bit knows exactly what it is deciding.
+
+### The three decisions
+
+- **ALLOW** — signal passes through. Proceed.
+- **DENY** — signal blocked. Becomes a Ghost (receipt persists as evidence).
+- **REQUIRE** — signal paused. Needs human consent before proceeding.
+
+### The stack
+
+| Component | What it is |
+|---|---|
+| RB-VM | The machine that executes reasoning bits |
+| RB bytecode | Compiled reasoning bits — the "chip" in hardware terms |
+| Fuel metering | Power budget — how much reasoning this bit is allowed to do |
+| Transition receipt | Proof that reasoning happened (layer -1 → layer 0) |
+| Composition | How reasoning bits combine: Sequential, Parallel, All, Any, Majority, KofN |
+
+### What this means for the codebase
+
+The current `Policy { allow: bool }` in `engine.rs` is a **dead reasoning
+bit** — it doesn't reason, it just holds a static value.
+
+The real policy model:
+
+1. Load reasoning bits from the chip graph (ancestry walk)
+2. Execute them in the RB-VM (deterministic, fuel-metered)
+3. Collect their decisions (ALLOW/DENY/REQUIRE)
+4. Compose them (Sequential + All/Any/Majority/KofN)
+5. Final decision → receipt
+
+Auth is a reasoning bit. RBAC is a reasoning bit. Rate limiting is a
+reasoning bit. CORS is a reasoning bit. They compose into the circuit
+that every chip passes through.
+
+### Lineage
+
+This is the second work. The first work (LogLine Papers, DOI:
+10.5281/zenodo.18644847) defined the PolicyBit — the semantic transistor.
+UBL's Reasoning Bit is the same concept, evolved:
+
+- **Byte-level canon** (NRF) instead of JSON-only (JSON✯Atomic)
+- **DAG parents** instead of linear `prev_cid` chain
+- **RB-VM** with real bytecode and fuel metering (LogLine had no VM)
+- **Transition receipts** proving the layer jump (novel)
+- **Content-addressed everything** — the CID is the identity, not a field
