@@ -1,0 +1,26 @@
+# UBL App Registry
+# Managed by: ublx app/tenant/client commands
+# Loaded by ubl_gate at startup
+
+apps:
+  - id: default
+    name: Default App
+    cors_origins:
+      - "http://localhost:3000"
+      - "https://ui.ubl.agency"
+    rate_limit:
+      rpm: 100
+      burst: 50
+    tenants:
+      - id: default
+        name: Default Tenant
+        clients:
+          - id: dev-client
+            token: ubl-dev-token-001
+            allowed_kids: []
+            note: "Default dev token — unrestricted kid access"
+          - id: staging-runner
+            token: ubl-staging-token-001
+            allowed_kids:
+              - "did:dev#k1"
+            note: "Staging CI runner — scoped to dev key only"
