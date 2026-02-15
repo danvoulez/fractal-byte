@@ -407,5 +407,95 @@ this now. Every stage receipts. Every receipt is evidence.
   the chip, they help the user declare intent, but they all submit
   to the same door.
 - **Ghost mode**: already implemented in the receipt pipeline
-  (`ghost: true`). Now it has precise semantics: allowed in, didn't
-  make it through.
+  (`ghost: true`). Precise semantics TBD (see open question above).
+
+---
+
+## D13 — The LLM Engine: Advisor, Not Decider
+
+### The problem
+
+LLMs are powerful but anxious. Ask an LLM to make a binding decision
+and it hedges, hallucinates, contradicts itself. It's afraid of being
+wrong because it *can* be wrong. That's not where it thrives.
+
+### The insight
+
+Put the LLM exactly where it shines at its most powerful potential:
+
+- **Judging** — "Does this chip body match what the user intended?"
+- **Sorting** — "Which chips are most relevant to this query?"
+- **Suggesting** — "Based on this policy history, here's the RB you want"
+- **Routing** — "This chip belongs in tenant X, not tenant Y"
+- **Narrating** — "Here's what happened in this receipt chain, in English"
+
+Not deciding. Not signing. Not producing CIDs. **Advising.**
+
+### The boundary
+
+```text
+┌─────────────────────────────────────────────────────┐
+│                 DETERMINISTIC PIPELINE               │
+│                                                     │
+│  KNOCK → CHECK → WA → EXECUTE → WF → DONE          │
+│    ▲        ▲              ▲         ▲              │
+│    │        │              │         │              │
+│  ┌─┴────────┴──────────────┴─────────┴──┐           │
+│  │          LLM ENGINE (advisory)       │           │
+│  │  judge · sort · suggest · route ·    │           │
+│  │  narrate · explain · validate        │           │
+│  └──────────────────────────────────────┘           │
+│                                                     │
+│  The LLM reads the pipeline. It never writes to it. │
+│  It advises. The pipeline decides.                  │
+└─────────────────────────────────────────────────────┘
+```
+
+The LLM Engine:
+- **CAN** read chips, receipts, policy bits, context
+- **CAN** suggest decisions, rank options, explain outcomes
+- **CAN** validate intent ("did you mean to do this?")
+- **CAN** narrate audit trails in natural language
+- **CANNOT** sign receipts
+- **CANNOT** produce or modify CIDs
+- **CANNOT** bypass the pipeline
+- **CANNOT** override an RB decision
+
+### Where it lives
+
+The LLM Engine is not a layer in the fractal stack. It's a **parallel
+channel** — it observes the pipeline and provides advisory output.
+
+```text
+Layer 0:  Reasoning Bits     — decide (deterministic)
+Layer 1:  Chips              — compose decisions
+Layer 2:  Policy Bits        — govern
+          ─────────────────────────────────
+Parallel: LLM Engine         — advise (probabilistic)
+```
+
+The deterministic layers produce receipts. The LLM Engine produces
+**suggestions** — unsigned, non-binding, useful.
+
+### Why this matters
+
+An LLM that advises is an LLM that thrives. It's not afraid because
+it's not responsible for the outcome. It can be bold in its suggestions
+because the pipeline will catch anything wrong. The LLM proposes,
+the pipeline disposes.
+
+This is the partnership: human intent → LLM advisory → deterministic
+pipeline → receipted outcome. Each part does what it's best at.
+
+### Open questions
+
+- Where exactly does the LLM Engine hook into the pipeline? Before
+  CHECK? Between CHECK and EXECUTE? After WF? All of the above?
+- Does the LLM Engine get its own receipt type? (`ubl/advisory`?)
+- Can an RB *consult* the LLM Engine as part of its evaluation,
+  or must the advisory happen strictly outside the pipeline?
+- How do we prevent the advisory from becoming a de facto decision?
+  (Social pressure: "the AI said it was fine")
+
+These are design questions, not blockers. The principle is clear:
+**the LLM advises, the pipeline decides.**
