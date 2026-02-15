@@ -217,3 +217,113 @@ UBL's Reasoning Bit is the same concept, evolved:
 - **RB-VM** with real bytecode and fuel metering (LogLine had no VM)
 - **Transition receipts** proving the layer jump (novel)
 - **Content-addressed everything** — the CID is the identity, not a field
+
+---
+
+## D11 — Fractal Layers: RB → Chip → Policy Bit
+
+### The insight
+
+The architecture is fractal. The same pattern repeats at every scale:
+
+```text
+Layer 0:  Reasoning Bits (RB)     — atomic decisions: ALLOW/DENY/REQUIRE
+Layer 1:  Chips                    — graphs of RBs wired into a circuit
+Layer 2:  Policy Bits              — compositions of Chips into governance
+Layer 3:  ...                      — Policy Bits compose further
+```
+
+A Reasoning Bit is a **transistor**.
+A Chip is an **integrated circuit** made of transistors.
+A Policy Bit is a **board** made of chips.
+Boards compose into **systems**.
+
+Same pattern, every level. **Fractal byte.** That's the name.
+
+### Layer 0 — Reasoning Bit (RB)
+
+The atom. A single decision gate.
+
+- Takes context in
+- Evaluates a condition
+- Returns ALLOW, DENY, or REQUIRE
+- Has a fallback decision (fail-closed by default)
+- Declares what context it needs (`requires_context`)
+- Executed in the RB-VM (deterministic, fuel-metered)
+- Produces a transition receipt as proof
+
+An RB is content-addressed. Its CID is its identity.
+
+### Layer 1 — Chip
+
+A graph of Reasoning Bits wired together.
+
+- Defines which RBs are in the circuit and how they connect
+- Has inputs (what the chip needs) and outputs (what it produces)
+- Has a HAL (Hardware Abstraction Layer) — what the chip can and cannot do
+- Evaluated by running all RBs and composing their decisions
+- The composition defines the wiring: Sequential or Parallel,
+  with aggregation: All, Any, Majority, KofN
+
+A Chip is content-addressed. Its CID is its identity.
+A Chip is itself a receipt — it went through the pipeline to be created.
+
+### Layer 2 — Policy Bit
+
+A composition of Chips into governance.
+
+- An app defines its Policy Bit: which Chips form its governance circuit
+- A tenant can extend the Policy Bit with additional Chips
+- The gate loads the Policy Bit for a given scope and evaluates it
+- The Policy Bit is the full circuit that every incoming chip must pass through
+
+A Policy Bit is content-addressed. Its CID is its identity.
+
+### The fractal property
+
+At every layer, the unit:
+
+1. Is content-addressed (CID = identity)
+2. Is signed (JWS proof)
+3. Has parents (chained in the DAG)
+4. Went through the pipeline to be created (receipt)
+5. Can be composed into the next layer up
+
+A Policy Bit can itself be a component of a higher-level Policy Bit.
+There is no ceiling. The pattern repeats.
+
+### How the gate uses this
+
+When a chip wants to enter the registry:
+
+1. Gate resolves the chip's ancestry (parents → tenant → app → root)
+2. At each level, gate collects the **Policy Bit** attached to that level
+3. Each Policy Bit expands into its **Chips**
+4. Each Chip expands into its **Reasoning Bits**
+5. RBs execute in the RB-VM (bottom-up)
+6. Decisions compose upward: RB → Chip → Policy Bit → final decision
+7. If ALLOW → certified runtime → receipt chain
+8. If DENY → Ghost receipt (evidence preserved)
+9. If REQUIRE → paused, awaiting human consent
+
+### Example: auth as a fractal circuit
+
+```text
+Policy Bit: "app-governance"
+  ├── Chip: "auth-circuit"
+  │     ├── RB: "bearer-token-valid"     → ALLOW/DENY
+  │     ├── RB: "token-not-revoked"      → ALLOW/DENY
+  │     └── RB: "kid-scope-check"        → ALLOW/DENY
+  │     (composition: Sequential + All)
+  ├── Chip: "rate-limit-circuit"
+  │     └── RB: "token-bucket-check"     → ALLOW/DENY
+  │     (composition: Sequential + All)
+  └── Chip: "cors-circuit"
+        └── RB: "origin-allowed"         → ALLOW/DENY
+        (composition: Sequential + All)
+  (composition: Sequential + All)
+```
+
+Every RB produces a receipt. Every Chip produces a composed receipt.
+The Policy Bit produces the final governance receipt. All content-addressed.
+All verifiable. All fractal.
