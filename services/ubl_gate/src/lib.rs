@@ -1,5 +1,6 @@
 pub mod api;
 pub mod audit;
+pub mod chip_store;
 pub mod error;
 pub mod idempotency;
 pub mod keyring_store;
@@ -396,6 +397,7 @@ pub struct AppState {
     pub rate_limiter: RateLimiter,
     pub cors_config: CorsConfig,
     pub idempotency_store: idempotency::IdempotencyStore,
+    pub chip_store: chip_store::ChipStore,
     pub metrics_handle: Option<metrics_exporter_prometheus::PrometheusHandle>,
 }
 
@@ -417,6 +419,7 @@ impl Default for AppState {
             rate_limiter: RateLimiter::from_env(),
             cors_config: CorsConfig::from_env(),
             idempotency_store: idempotency::IdempotencyStore::from_env(),
+            chip_store: chip_store::ChipStore::new(),
             metrics_handle: init_metrics(),
         }
     }
@@ -445,6 +448,9 @@ fn v1_routes() -> Router<AppState> {
         .route("/execute", post(api::execute_runtime))
         .route("/execute/rb", post(api::execute_rb))
         .route("/transition/:cid", get(api::get_transition))
+        // Chip API — everything is a chip
+        .route("/chips", post(api::create_chip).get(api::list_chips))
+        .route("/chips/:cid", get(api::get_chip))
 }
 
 /// Middleware: inject Scope from path params :app and :tenant into request extensions.

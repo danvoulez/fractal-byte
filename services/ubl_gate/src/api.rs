@@ -546,3 +546,167 @@ pub async fn execute_runtime(
         }
     }
 }
+
+// ── Chip API ───────────────────────────────────────────────────
+
+/// Valid chip types that can be created via POST /v1/chips.
+const CHIP_TYPES: &[&str] = &[
+    "ubl/app",
+    "ubl/tenant",
+    "ubl/user",
+    "ubl/invite",
+    "ubl/verification",
+    "ubl/token",
+    "ubl/chip",
+];
+
+#[derive(Debug, Deserialize)]
+pub struct CreateChipRequest {
+    /// Chip type (e.g. "ubl/app", "ubl/tenant")
+    #[serde(rename = "@type")]
+    pub chip_type: String,
+    /// Parent CIDs for chaining (e.g. app CID when creating a tenant)
+    #[serde(default)]
+    pub parents: Vec<String>,
+    /// The chip body — must contain at least "id"
+    pub body: Value,
+}
+
+/// POST /v1/chips — create a new chip (everything is a chip).
+pub async fn create_chip(
+    State(state): State<AppState>,
+    _scope: Scope,
+    _client: Option<Extension<ClientInfo>>,
+    Json(req): Json<CreateChipRequest>,
+) -> impl IntoResponse {
+    // Validate chip type
+    if !CHIP_TYPES.contains(&req.chip_type.as_str()) {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({
+                "error": "invalid_chip_type",
+                "detail": format!("type '{}' not in {:?}", req.chip_type, CHIP_TYPES)
+            })),
+        )
+            .into_response();
+    }
+
+    // Body must have an "id" field
+    if req.body.get("id").and_then(|v| v.as_str()).is_none() {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({
+                "error": "missing_id",
+                "detail": "chip body must contain an 'id' field"
+            })),
+        )
+            .into_response();
+    }
+
+    // Validate parent CIDs exist (if provided)
+    for parent in &req.parents {
+        if state.chip_store.get(parent).is_none() {
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({
+                    "error": "parent_not_found",
+                    "detail": format!("parent chip '{}' does not exist", parent)
+                })),
+            )
+                .into_response();
+        }
+    }
+
+    // Merge @type into body for canonical storage
+    let mut body = req.body.clone();
+    if let Some(obj) = body.as_object_mut() {
+        obj.insert("@type".to_string(), json!(req.chip_type));
+    }
+
+    match state.chip_store.create(&req.chip_type, req.parents, body, &state.keys) {
+        Ok(receipt) => {
+            let resp = json!({
+                "cid": receipt.body_cid,
+                "t": receipt.t,
+                "body": receipt.body,
+                "proof": receipt.proof,
+                "parents": receipt.parents,
+            });
+            (StatusCode::CREATED, Json(resp)).into_response()
+        }
+        Err(e) => {
+            let status = if e.contains("already exists") {
+                StatusCode::CONFLICT
+            } else {
+                StatusCode::UNPROCESSABLE_ENTITY
+            };
+            (status, Json(json!({ "error": "chip_create_failed", "detail": e }))).into_response()
+        }
+    }
+}
+
+/// GET /v1/chips/:cid — get a chip by CID.
+pub async fn get_chip(
+    State(state): State<AppState>,
+    Path(cid_raw): Path<String>,
+) -> impl IntoResponse {
+    let cid = normalize_cid_in_path(&cid_raw);
+    match state.chip_store.get(&cid) {
+        Some(receipt) => (StatusCode::OK, Json(json!({
+            "cid": receipt.body_cid,
+            "t": receipt.t,
+            "body": receipt.body,
+            "proof": receipt.proof,
+            "parents": receipt.parents,
+        }))).into_response(),
+        None => (
+            StatusCode::NOT_FOUND,
+            Json(json!({"error": "chip_not_found", "cid": cid})),
+        )
+            .into_response(),
+    }
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ChipQuery {
+    #[serde(rename = "type")]
+    pub chip_type: Option<String>,
+    pub parent: Option<String>,
+}
+
+/// GET /v1/chips?type=ubl/app&parent=cid — list/query chips.
+pub async fn list_chips(
+    State(state): State<AppState>,
+    axum::extract::Query(q): axum::extract::Query<ChipQuery>,
+) -> impl IntoResponse {
+    let chips = match (&q.chip_type, &q.parent) {
+        (Some(t), _) => state.chip_store.by_type(t),
+        (_, Some(p)) => state.chip_store.children_of(p),
+        _ => {
+            // Return all chip types summary
+            let mut summary = serde_json::Map::new();
+            for t in CHIP_TYPES {
+                let count = state.chip_store.by_type(t).len();
+                if count > 0 {
+                    summary.insert(t.to_string(), json!(count));
+                }
+            }
+            summary.insert("total".to_string(), json!(state.chip_store.len()));
+            return (StatusCode::OK, Json(json!({"chips": summary}))).into_response();
+        }
+    };
+
+    let items: Vec<Value> = chips
+        .iter()
+        .map(|r| {
+            json!({
+                "cid": r.body_cid,
+                "t": r.t,
+                "body": r.body,
+                "parents": r.parents,
+            })
+        })
+        .collect();
+
+    (StatusCode::OK, Json(json!({"chips": items, "count": items.len()}))).into_response()
+}

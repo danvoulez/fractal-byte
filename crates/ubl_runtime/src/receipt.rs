@@ -14,7 +14,20 @@ use crate::cid::cid_b3;
 use crate::jws::{sign_detached, JwsDetached};
 use serde::{Deserialize, Serialize};
 
-const VALID_TYPES: &[&str] = &["ubl/wa", "ubl/transition", "ubl/wf", "ubl/attestation"];
+const VALID_TYPES: &[&str] = &[
+    "ubl/wa",
+    "ubl/transition",
+    "ubl/wf",
+    "ubl/attestation",
+    // Chip types — everything is a chip
+    "ubl/chip",
+    "ubl/app",
+    "ubl/tenant",
+    "ubl/user",
+    "ubl/invite",
+    "ubl/verification",
+    "ubl/token",
+];
 
 /// LLM-first observability logline.
 /// Attached to `observability.logline` on every receipt.
