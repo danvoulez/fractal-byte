@@ -596,3 +596,77 @@ Each part does what it's best at.
 Each part signs what it did.
 Each part is accountable.
 ```
+
+---
+
+## D15 — Universal Business Leverage: The Second Work
+
+### The name
+
+**UBL** = Universal Business Leverage.
+
+The leverage comes from two forces combined:
+
+1. **Determinism** — the pipeline, the receipts, the RB-VM, the
+   fractal circuit. Content-addressed, signed, verifiable. The math
+   works or it doesn't. No ambiguity. No "it depends."
+
+2. **The LLM as an Engine** — not a toy, not a chatbot, not a
+   replacement for humans. An engine. Placed where it thrives:
+   judging, sorting, suggesting, routing, narrating. Accountable.
+   Signed. Passported.
+
+### Why it's leverage
+
+Determinism alone is rigid. It can verify but it can't understand.
+It can enforce but it can't advise. It can receipt but it can't explain.
+
+LLMs alone are unreliable. They can understand but they can't prove.
+They can advise but they can't enforce. They can explain but they
+can't guarantee.
+
+Together: **trustworthy intelligence at scale.**
+
+```text
+Determinism provides:        LLM Engine provides:
+  - Proof                      - Understanding
+  - Enforcement                - Advice
+  - Verification               - Explanation
+  - Guarantees                 - Judgment
+  - Receipts                   - Narration
+  - Identity (CID)             - Intent recognition
+```
+
+Neither alone is sufficient. Both together is leverage.
+
+### The two works
+
+The first work (LogLine Papers, DOI: 10.5281/zenodo.18644847)
+established the theory: ethics is efficient, the file is the identity,
+the compiler is governance, the runtime is proof.
+
+The second work (UBL / fractal-byte) builds the machine:
+
+- **NRF-1.1** — byte-level canon (the wire)
+- **RB-VM** — Reasoning Bit Virtual Machine (the transistors)
+- **Fractal layers** — RB → Chip → Policy Bit (the circuits)
+- **One entrance** — receipt as ticket (the gate)
+- **LLM Engine** — accountable advisor (the intelligence)
+- **AI Passport** — LLM identity, rights, duties (the first app)
+
+The second work is complete when both forces — determinism and the
+LLM engine — are fully leveraged. That is Universal Business Leverage.
+
+### The equation
+
+```text
+UBL = Deterministic Pipeline × LLM Engine
+
+  where:
+    Pipeline = NRF canon → RB-VM → Fractal circuit → Receipt chain
+    Engine   = AI Passport → Advisory → Signed → Receipted
+
+  Leverage = Pipeline × Engine > Pipeline + Engine
+```
+
+The product is greater than the sum. That's leverage.
