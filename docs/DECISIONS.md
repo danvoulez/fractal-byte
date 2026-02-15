@@ -11,6 +11,28 @@
 
 ## D9 — Universal Registry: Everything is a Chip
 
+### The foundation: byte-level canon
+
+Everything in UBL depends on **NRF-1.1** — deterministic byte-level
+canonicalization. Sorted keys, NFC normalization, stripped nulls/BOM.
+
+Same data → same bytes → same CID. Always. On any machine, in any language.
+
+This is what permits the entire chip model:
+
+- **CID = identity** — because bytes are deterministic, the hash is stable.
+  The CID isn't a pointer to data; it *is* the data's fingerprint.
+- **Composable transistors** — policies evaluate the canonical form (rho),
+  not some arbitrary serialization. Every gate sees the same signal.
+- **Verifiable receipts** — body_cid is BLAKE3 over canonical bytes.
+  Anyone can recompute. Tamper = different CID = caught.
+- **Content-addressed graph** — parent CIDs chain chips together.
+  The graph is self-verifying because every node is its own proof.
+
+`rho.normalize` is the first step in every circuit. Before any transistor
+fires, the signal must be in canonical byte form. The wire must be clean.
+Without the canon, there are no chips — just data.
+
 ### What UBL is
 
 UBL is a **Universal Registry**. Everything that enters it is a **chip** — a
