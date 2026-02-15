@@ -411,7 +411,7 @@ this now. Every stage receipts. Every receipt is evidence.
 
 ---
 
-## D13 — The LLM Engine: Advisor, Not Decider
+## D13 — The LLM Engine: Accountable Advisor
 
 ### The problem
 
@@ -429,7 +429,21 @@ Put the LLM exactly where it shines at its most powerful potential:
 - **Routing** — "This chip belongs in tenant X, not tenant Y"
 - **Narrating** — "Here's what happened in this receipt chain, in English"
 
-Not deciding. Not signing. Not producing CIDs. **Advising.**
+The LLM advises. The pipeline decides. But the LLM **signs what it did**.
+
+### The correction
+
+The LLM is not a ghost observer. It acts in the world. It judges,
+sorts, routes. Those are actions. Actions produce receipts. Receipts
+are signed. If the LLM judged wrong — who did this? That LLM.
+Write it down, move on.
+
+The LLM:
+- **CANNOT** override an RB decision
+- **CANNOT** bypass the pipeline
+- **MUST** sign every advisory it produces
+- **MUST** be identifiable (who judged? which model? which version?)
+- **MUST** have its work receipted like any other actor
 
 ### The boundary
 
@@ -441,61 +455,144 @@ Not deciding. Not signing. Not producing CIDs. **Advising.**
 │    ▲        ▲              ▲         ▲              │
 │    │        │              │         │              │
 │  ┌─┴────────┴──────────────┴─────────┴──┐           │
-│  │          LLM ENGINE (advisory)       │           │
+│  │       LLM ENGINE (accountable)       │           │
 │  │  judge · sort · suggest · route ·    │           │
 │  │  narrate · explain · validate        │           │
+│  │                                      │           │
+│  │  every action → signed receipt       │           │
 │  └──────────────────────────────────────┘           │
 │                                                     │
-│  The LLM reads the pipeline. It never writes to it. │
-│  It advises. The pipeline decides.                  │
+│  The LLM advises. The pipeline decides.             │
+│  But the LLM signs what it did.                     │
 └─────────────────────────────────────────────────────┘
 ```
 
-The LLM Engine:
-- **CAN** read chips, receipts, policy bits, context
-- **CAN** suggest decisions, rank options, explain outcomes
-- **CAN** validate intent ("did you mean to do this?")
-- **CAN** narrate audit trails in natural language
-- **CANNOT** sign receipts
-- **CANNOT** produce or modify CIDs
-- **CANNOT** bypass the pipeline
-- **CANNOT** override an RB decision
+### Rights and duties
+
+The LLM is an actor in the system. Like any actor, it has rights
+and duties:
+
+**Rights:**
+- Read chips, receipts, policy bits, context
+- Suggest decisions, rank options, explain outcomes
+- Validate intent ("did you mean to do this?")
+- Narrate audit trails in natural language
+
+**Duties:**
+- Sign every advisory (who judged, what was the input, what was the output)
+- Be identifiable (model, version, configuration — all in the receipt)
+- Accept accountability (judged wrong? it's in the receipt chain)
+- Operate within its policy scope (an LLM's permissions are RB-governed)
 
 ### Where it lives
 
 The LLM Engine is not a layer in the fractal stack. It's a **parallel
-channel** — it observes the pipeline and provides advisory output.
+channel** — it acts alongside the pipeline and signs its work.
 
 ```text
 Layer 0:  Reasoning Bits     — decide (deterministic)
 Layer 1:  Chips              — compose decisions
 Layer 2:  Policy Bits        — govern
           ─────────────────────────────────
-Parallel: LLM Engine         — advise (probabilistic)
+Parallel: LLM Engine         — advise (probabilistic, signed)
 ```
 
-The deterministic layers produce receipts. The LLM Engine produces
-**suggestions** — unsigned, non-binding, useful.
+The deterministic layers produce pipeline receipts. The LLM Engine
+produces **advisory receipts** — signed, traceable, accountable.
 
 ### Why this matters
 
 An LLM that advises is an LLM that thrives. It's not afraid because
-it's not responsible for the outcome. It can be bold in its suggestions
-because the pipeline will catch anything wrong. The LLM proposes,
-the pipeline disposes.
+the pipeline catches structural errors. But it's accountable because
+it signs its work. It can be bold in its suggestions because the
+consequences are bounded — the pipeline decides, not the LLM.
 
-This is the partnership: human intent → LLM advisory → deterministic
-pipeline → receipted outcome. Each part does what it's best at.
+Judged wrong? OK. Who did this? That LLM. Write it down, move on.
+No drama. No blame game. Just evidence.
 
-### Open questions
+---
 
-- Where exactly does the LLM Engine hook into the pipeline? Before
-  CHECK? Between CHECK and EXECUTE? After WF? All of the above?
-- Does the LLM Engine get its own receipt type? (`ubl/advisory`?)
-- Can an RB *consult* the LLM Engine as part of its evaluation,
-  or must the advisory happen strictly outside the pipeline?
-- How do we prevent the advisory from becoming a de facto decision?
-  (Social pressure: "the AI said it was fine")
+## D14 — AI Passport: The First App
 
-These are design questions, not blockers. The principle is clear:
-**the LLM advises, the pipeline decides.**
+### What it is
+
+The first application built on UBL is **AI Passport**: an LLM's
+identity, rights, and duties as a chip in the registry.
+
+An AI Passport is a chip of type `ubl/ai.passport`. It declares:
+
+- **Who** — which model, which version, which provider
+- **Rights** — what this LLM is allowed to do (judge, sort, route, narrate)
+- **Duties** — what this LLM must do (sign advisories, be identifiable)
+- **Scope** — which apps/tenants this LLM can operate within
+- **Limits** — fuel budget, rate limits, context window constraints
+
+### Why it's first
+
+Because if an LLM is going to act in this world — judge, sort,
+suggest, route — it needs an identity. Not a username. Not an API key.
+A **chip**. Content-addressed, signed, receipted, governed by the
+same fractal circuit as everything else.
+
+The AI Passport is the LLM's entry into the registry. Without it,
+the LLM cannot produce signed advisories. With it, every advisory
+the LLM produces is traceable back to a specific model, version,
+and configuration — all verifiable.
+
+### The chip
+
+```text
+ubl/ai.passport
+├── model: "gpt-4o" | "claude-3.5-sonnet" | ...
+├── version: "2025-02-15"
+├── provider: "openai" | "anthropic" | ...
+├── rights: ["judge", "sort", "route", "narrate"]
+├── duties: ["sign_advisory", "identify_self"]
+├── scope: { app: "my-app", tenant: "my-tenant" }
+├── limits: { fuel: 10000, rpm: 60 }
+├── signing_key: "did:ai:..." (the LLM's key)
+└── parent: <tenant-chip-cid>
+```
+
+The passport is itself a chip. It went through the pipeline.
+It was checked by the fractal circuit. It has a receipt.
+
+### Advisory receipts
+
+When an LLM with a passport acts, it produces an advisory receipt:
+
+```text
+ubl/advisory
+├── passport_cid: <the LLM's passport>
+├── action: "judge" | "sort" | "route" | "narrate"
+├── input_cid: <CID of what was evaluated>
+├── output: { ... the advisory content ... }
+├── confidence: 0.0–1.0 (optional, honest self-assessment)
+├── parent: <the chip being advised on>
+└── signed by: the LLM's key from its passport
+```
+
+The advisory receipt enters the registry through the same door
+as everything else: `POST /v1/chips`. It's checked by the same
+circuit. It's receipted. It's evidence.
+
+### What this enables
+
+- **Traceability**: "Who suggested this routing?" → check the advisory receipt
+- **Accountability**: "The LLM judged wrong" → it's in the chain, move on
+- **Governance**: "Can this LLM operate in this tenant?" → check its passport's scope
+- **Audit**: "What has this LLM done?" → query all advisory receipts by passport_cid
+- **Revocation**: "This LLM is misbehaving" → revoke the passport chip
+
+### The partnership
+
+```text
+Human intent
+  → LLM advisory (signed, receipted)
+    → Deterministic pipeline (RB → Chip → Policy Bit)
+      → Receipted outcome
+
+Each part does what it's best at.
+Each part signs what it did.
+Each part is accountable.
+```
