@@ -327,3 +327,85 @@ Policy Bit: "app-governance"
 Every RB produces a receipt. Every Chip produces a composed receipt.
 The Policy Bit produces the final governance receipt. All content-addressed.
 All verifiable. All fractal.
+
+---
+
+## D12 — One Entrance, Receipt as Ticket
+
+### The door
+
+There is exactly one entrance: the input before the RB-VM.
+
+CLI, API wrappers, MCP servers, SDKs — these are all **roads to the door**.
+They exist to make sure chips arrive. But they are not the door.
+The door is the gate. The gate has one opening.
+
+A chip knocks. It must say what it wants to do.
+
+### The protocol
+
+```text
+1. KNOCK     — chip arrives at the gate with its intent declared
+2. CHECK     — gate loads the fractal circuit for this chip's ancestry
+               and evaluates: is this intent possible? sufficient?
+3. REGISTER  — WA receipt: "we are about to do this" (before)
+4. EXECUTE   — certified runtime processes the chip
+5. REGISTER  — WF receipt: "this is what happened" (after)
+6. DONE      — chip is in the registry, receipt chain is the proof
+```
+
+The receipt is not a log. The receipt is the **ticket**.
+At every step of the pipeline, the chip must present its receipt
+from the previous step to proceed. No receipt → no next step.
+
+```text
+KNOCK → [receipt₀] → CHECK → [receipt₁] → REGISTER(WA) → [receipt₂]
+  → EXECUTE → [receipt₃] → REGISTER(WF) → [receipt₄] → DONE
+```
+
+Each receipt is appended. Each receipt is required. The chain is the
+proof that the chip passed through every stage of the pipeline.
+
+### The ghost — open question
+
+What exactly is a ghost? We don't have the full answer yet.
+
+What we know:
+
+- Every stage of the pipeline produces a receipt, regardless of outcome.
+- A DENY at any stage is recorded — evidence is always preserved.
+- A chip that makes it all the way through is registered (success).
+
+Possible interpretations (not yet settled):
+
+```text
+Interpretation A — ghost = any DENY
+  KNOCK → CHECK(DENY) → ghost receipt → end
+  KNOCK → CHECK(ALLOW) → WA → EXECUTE(fail) → ghost receipt → end
+
+Interpretation B — ghost = allowed in but didn't make it through
+  KNOCK → CHECK(DENY) → rejection receipt → end (not a ghost)
+  KNOCK → CHECK(ALLOW) → WA → EXECUTE(fail) → ghost receipt → end
+
+Interpretation C — ghost = something else entirely
+  (to be discovered)
+```
+
+What we **do** know: the receipt chain captures everything regardless.
+The `ghost` flag is metadata on the receipt — its precise semantics
+can be refined as we build. The architecture doesn't depend on settling
+this now. Every stage receipts. Every receipt is evidence.
+
+### What this means for the codebase
+
+- **One endpoint**: `POST /v1/chips` is the door. Everything enters here.
+- **Intent declaration**: the chip body must declare `@type` and what
+  it wants to do. No ambiguous requests.
+- **Receipt chain**: every stage appends a receipt. The chain is
+  required to proceed. Not optional metadata — structural requirement.
+- **CLI/SDK/MCP**: all roads lead to `POST /v1/chips`. They format
+  the chip, they help the user declare intent, but they all submit
+  to the same door.
+- **Ghost mode**: already implemented in the receipt pipeline
+  (`ghost: true`). Now it has precise semantics: allowed in, didn't
+  make it through.
