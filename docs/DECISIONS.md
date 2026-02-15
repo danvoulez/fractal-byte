@@ -670,3 +670,74 @@ UBL = Deterministic Pipeline × LLM Engine
 ```
 
 The product is greater than the sum. That's leverage.
+
+---
+
+## D16 — Software as Story
+
+### The insight
+
+We make powerful software by telling stories. This is also what you
+learn when you listen to what a transformer has to say.
+
+A transformer predicts the next token by understanding the narrative
+so far. It doesn't enumerate edge cases — it follows the story and
+knows what comes next.
+
+UBL's architecture is a story:
+
+```text
+A chip knocks on the door.
+It says what it wants to do.
+We check if that's allowed.
+We write down what we're about to do.
+We do it.
+We write down what happened.
+```
+
+Six lines. A human can audit it. A machine can enforce it.
+A transformer can follow it and know what comes next.
+
+### The receipt chain is a narrative
+
+Each receipt is a sentence. The chain is a paragraph. The chip's
+lifecycle is a chapter. The registry is the book.
+
+```text
+Receipt₀: "A chip of type ubl/user arrived, requesting creation"
+Receipt₁: "Policy circuit evaluated: auth ALLOW, rate-limit ALLOW"
+Receipt₂: "WA: we are about to create user 'alice' in tenant 'acme'"
+Receipt₃: "Execution: user created, CID assigned"
+Receipt₄: "WF: creation succeeded, user registered"
+```
+
+This is not a log. This is a story with a beginning (knock),
+a middle (check, register, execute), and an end (receipt).
+Every story is signed. Every story is verifiable.
+
+### Why transformers thrive here
+
+The LLM Engine's most natural role is **narrator**:
+
+- Read the receipt chain → tell the story of what happened
+- Read the chip body → tell the story of what the user meant
+- Read the policy graph → tell the story of what's missing
+- Read the audit trail → tell the story of who did what and why
+
+Narration is what transformers do best. Not deciding — **narrating**.
+The deterministic pipeline produces the facts. The LLM Engine
+tells the story. Together: trustworthy intelligence that humans
+can actually understand.
+
+### The design principle
+
+When designing a feature, tell the story first:
+
+1. Who is the actor?
+2. What do they want to do?
+3. What happens if it works?
+4. What happens if it doesn't?
+5. Who needs to know?
+
+If you can tell the story, you can build the chip. If you can't
+tell the story, you don't understand the feature yet.
